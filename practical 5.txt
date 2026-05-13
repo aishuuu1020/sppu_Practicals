@@ -1,0 +1,67 @@
+practical 5
+
+import java.util.Arrays;
+
+public class ParallelReduction {
+
+    // Minimum Value
+    static int minVal(int[] arr) {
+
+        return Arrays.stream(arr)
+                .parallel()
+                .min()
+                .getAsInt();
+    }
+
+    // Maximum Value
+    static int maxVal(int[] arr) {
+
+        return Arrays.stream(arr)
+                .parallel()
+                .max()
+                .getAsInt();
+    }
+
+    // Sum of Elements
+    static int sum(int[] arr) {
+
+        return Arrays.stream(arr)
+                .parallel()
+                .sum();
+    }
+
+    // Average of Elements
+    static double average(int[] arr) {
+
+        return Arrays.stream(arr)
+                .parallel()
+                .average()
+                .getAsDouble();
+    }
+
+    // Main Method
+    public static void main(String[] args) {
+
+        int[] arr = {1, 2, 3, 4, 5};
+
+        System.out.println(
+                "The minimum value is: "
+                        + minVal(arr)
+        );
+
+        System.out.println(
+                "The maximum value is: "
+                        + maxVal(arr)
+        );
+
+        System.out.println(
+                "The summation is: "
+                        + sum(arr)
+        );
+
+        System.out.println(
+                "The average is: "
+                        + average(arr)
+        );
+    }
+}

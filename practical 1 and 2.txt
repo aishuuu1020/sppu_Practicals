@@ -1,0 +1,185 @@
+practial 1and2
+
+import java.util.*;
+import java.util.concurrent.*;
+
+class Graph {
+
+    private int V;
+    private List<List<Integer>> adj;
+
+    // Constructor
+    Graph(int V) {
+        this.V = V;
+
+        adj = new ArrayList<>();
+
+        for (int i = 0; i < V; i++) {
+            adj.add(new ArrayList<>());
+        }
+    }
+
+    // Add Edge
+    void addEdge(int u, int v) {
+        adj.get(u).add(v);
+        adj.get(v).add(u); // Undirected Graph
+    }
+
+    // Parallel BFS
+    void parallelBFS(int start) {
+
+        boolean[] visited = new boolean[V];
+
+        Queue<Integer> q = new LinkedList<>();
+
+        visited[start] = true;
+        q.add(start);
+
+        System.out.print("\nParallel BFS Traversal: ");
+
+        while (!q.isEmpty()) {
+
+            int size = q.size();
+
+            ExecutorService executor =
+                    Executors.newFixedThreadPool(
+                            Runtime.getRuntime().availableProcessors()
+                    );
+
+            for (int i = 0; i < size; i++) {
+
+                executor.execute(() -> {
+
+                    int node;
+
+                    synchronized (q) {
+                        if (q.isEmpty())
+                            return;
+
+                        node = q.poll();
+
+                        System.out.print(node + " ");
+                    }
+
+                    for (int neighbor : adj.get(node)) {
+
+                        synchronized (visited) {
+
+                            if (!visited[neighbor]) {
+
+                                visited[neighbor] = true;
+
+                                synchronized (q) {
+                                    q.add(neighbor);
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            executor.shutdown();
+
+            try {
+                executor.awaitTermination(
+                        Long.MAX_VALUE,
+                        TimeUnit.NANOSECONDS
+                );
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+        System.out.println();
+    }
+
+    // Parallel DFS Utility
+    void parallelDFSUtil(int node, boolean[] visited) {
+
+        synchronized (visited) {
+
+            if (visited[node])
+                return;
+
+            visited[node] = true;
+
+            System.out.print(node + " ");
+        }
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(
+                        Runtime.getRuntime().availableProcessors()
+                );
+
+        for (int neighbor : adj.get(node)) {
+
+            executor.execute(() -> {
+
+                if (!visited[neighbor]) {
+                    parallelDFSUtil(neighbor, visited);
+                }
+
+            });
+        }
+
+        executor.shutdown();
+
+        try {
+            executor.awaitTermination(
+                    Long.MAX_VALUE,
+                    TimeUnit.NANOSECONDS
+            );
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Parallel DFS
+    void parallelDFS(int start) {
+
+        boolean[] visited = new boolean[V];
+
+        System.out.print("\nParallel DFS Traversal: ");
+
+        parallelDFSUtil(start, visited);
+
+        System.out.println();
+    }
+
+    // Main Method
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int V, E;
+
+        System.out.print("Enter number of vertices: ");
+        V = sc.nextInt();
+
+        Graph g = new Graph(V);
+
+        System.out.print("Enter number of edges: ");
+        E = sc.nextInt();
+
+        System.out.println("Enter edges (u v):");
+
+        for (int i = 0; i < E; i++) {
+
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            g.addEdge(u, v);
+        }
+
+        int start;
+
+        System.out.print("Enter starting vertex: ");
+        start = sc.nextInt();
+
+        g.parallelBFS(start);
+
+        g.parallelDFS(start);
+
+        sc.close();
+    }
+}
